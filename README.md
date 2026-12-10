@@ -239,6 +239,6 @@ example credentials to the server.
 3. Run `queries.sql` and explain the three result sets.
 4. Explain the fixed-point fee calculation and the database constraint that
    enforces recipient/customer ownership.
-5. With more time, add authentication and authorization, idempotency keys,
+5. With more time, i will add authentication and authorization, idempotency keys,
    PostgreSQL integration tests, pagination, and a real payment-provider
    workflow before handling real money.
