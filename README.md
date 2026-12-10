@@ -66,11 +66,10 @@ database before starting the API:
 docker compose -f docker-compose.vps.yml up --build -d
 ```
 
-No application port is published on the VPS. In Nginx Proxy Manager, add a
-custom `/wiremit/` location to the existing `axiomafrica.co.zw` proxy host and
-forward it to `wiremit-api:8000` without stripping the path prefix. Then test
-`https://axiomafrica.co.zw/wiremit/health`. The route must be configured in
-NPM before the public URL works.
+No application port is published on the VPS. The existing Nginx Proxy Manager
+host for `axiomafrica.co.zw` has a `/wiremit` location forwarding to
+`wiremit-api:8000` without stripping the path prefix. The public health check
+is `https://axiomafrica.co.zw/wiremit/health`.
 
 ## Assumptions and next steps
 
