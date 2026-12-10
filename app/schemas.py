@@ -13,6 +13,22 @@ class TransferStatus(StrEnum):
     CANCELLED = "CANCELLED"
 
 
+class CustomerResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    name: str
+    email: str
+
+
+class RecipientResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    name: str
+    email: str | None
+
+
 class TransferCreate(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 

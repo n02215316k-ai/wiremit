@@ -1,8 +1,8 @@
 # Wiremit Transfers API
 
 A small PostgreSQL-backed transfer service for the Graduate Trainee practical.
-The implementation focuses on a carefully constrained data model, exact USD
-fee arithmetic, and validated, tested backend endpoints.
+It pairs a carefully constrained data model, exact USD fee arithmetic, and a
+validated API with a responsive Wiremit-branded sandbox dashboard.
 
 ## Run locally
 
@@ -39,6 +39,8 @@ brief, including the minimum-fee boundary.
 ## Endpoints
 
 - `GET /health`
+- `GET /customers`
+- `GET /customers/{id}/recipients`
 - `POST /transfers` with `customerId`, `recipientId`, and a two-decimal `amount`
 - `GET /transfers/{id}`
 - `PATCH /transfers/{id}/cancel`
@@ -46,6 +48,15 @@ brief, including the minimum-fee boundary.
 
 Invalid request fields return HTTP 400. A transfer is cancellable only while
 its status is `PENDING`.
+
+## Dashboard
+
+Open `/` locally or `https://axiomafrica.co.zw/wiremit/` on the VPS. The
+dashboard loads the sample customer profiles, saved recipients, and transfers
+from the API. It supports switching profiles, filtering and searching activity,
+previewing the fee and total, creating transfers, and cancelling pending ones.
+This is an unauthenticated take-home sandbox with synthetic data; it does not
+move real money and is not suitable for production use.
 
 ## SQL
 

@@ -1,10 +1,12 @@
 import os
 from decimal import Decimal
+from pathlib import Path
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -12,7 +14,13 @@ from sqlalchemy.orm import Session
 from app.database import get_session
 from app.fees import calculate_fee
 from app.models import Customer, Recipient, Transfer
-from app.schemas import TransferCreate, TransferResponse, TransferStatus
+from app.schemas import (
+    CustomerResponse,
+    RecipientResponse,
+    TransferCreate,
+    TransferResponse,
+    TransferStatus,
+)
 
 
 def create_app(prefix: str = "") -> FastAPI:
@@ -36,6 +44,26 @@ def create_app(prefix: str = "") -> FastAPI:
         except SQLAlchemyError as exc:
             raise HTTPException(status_code=503, detail="Database unavailable") from exc
         return {"status": "ok"}
+
+    @router.get("/customers", response_model=list[CustomerResponse])
+    def list_customers(session: Session = Depends(get_session)) -> list[Customer]:
+        return list(session.scalars(select(Customer).order_by(Customer.name)).all())
+
+    @router.get(
+        "/customers/{customer_id}/recipients",
+        response_model=list[RecipientResponse],
+    )
+    def list_customer_recipients(
+        customer_id: UUID, session: Session = Depends(get_session)
+    ) -> list[Recipient]:
+        if session.get(Customer, customer_id) is None:
+            raise HTTPException(status_code=404, detail="Customer not found")
+        query = (
+            select(Recipient)
+            .where(Recipient.customer_id == customer_id)
+            .order_by(Recipient.name)
+        )
+        return list(session.scalars(query).all())
 
     @router.post(
         "/transfers", response_model=TransferResponse, status_code=201
@@ -123,7 +151,18 @@ def create_app(prefix: str = "") -> FastAPI:
         query = query.order_by(Transfer.created_at.desc(), Transfer.id)
         return list(session.scalars(query).all())
 
+    web_directory = Path(__file__).resolve().parent.parent / "web"
     application.include_router(router)
+    application.mount(
+        f"{prefix}/assets",
+        StaticFiles(directory=web_directory / "assets"),
+        name="web-assets",
+    )
+    application.get(
+        f"{prefix}/",
+        include_in_schema=False,
+        response_class=FileResponse,
+    )(lambda: FileResponse(web_directory / "index.html"))
     return application
 
 
