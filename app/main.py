@@ -37,6 +37,10 @@ def create_app(prefix: str = "") -> FastAPI:
         ]
         return JSONResponse(status_code=400, content={"detail": errors})
 
+    @router.get("/", include_in_schema=False, response_class=FileResponse)
+    def dashboard() -> FileResponse:
+        return FileResponse(web_directory / "index.html")
+
     @router.get("/health")
     def health(session: Session = Depends(get_session)) -> dict[str, str]:
         try:
@@ -158,11 +162,6 @@ def create_app(prefix: str = "") -> FastAPI:
         StaticFiles(directory=web_directory / "assets"),
         name="web-assets",
     )
-    application.get(
-        f"{prefix}/",
-        include_in_schema=False,
-        response_class=FileResponse,
-    )(lambda: FileResponse(web_directory / "index.html"))
     return application
 
 

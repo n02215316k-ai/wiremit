@@ -147,6 +147,15 @@ async function loadCustomers() {
       showToast("No demo customer profiles are available yet.", true);
       return;
     }
+    const recipientResults = await Promise.allSettled(customers.map((customer) =>
+      api(`customers/${encodeURIComponent(customer.id)}/recipients`)
+    ));
+    const firstUsableProfile = recipientResults.findIndex(
+      (result) => result.status === "fulfilled" && result.value.length > 0
+    );
+    if (firstUsableProfile >= 0) {
+      customerPicker.value = customers[firstUsableProfile].id;
+    }
     await loadCustomerWorkspace();
   } catch (error) {
     customerPicker.innerHTML = '<option value="">Profiles unavailable</option>';
