@@ -275,7 +275,7 @@ function renderTransfers() {
           <span class="recipient-avatar color-${index % 4}">${escapeHtml(initials(name))}</span>
           <span class="person-copy">
             <strong>${escapeHtml(name)}</strong>
-            <span>Transfer · ${escapeHtml(transfer.id.slice(0, 8).toUpperCase())}</span>
+            <span>Transfer · ${escapeHtml(transfer.id.slice(-8).toUpperCase())}</span>
           </span>
         </div>
         <div class="transfer-date-cell"><span class="row-label">DATE</span><span class="row-value">${escapeHtml(formattedDate(transfer.createdAt, true))}</span></div>
