@@ -1,0 +1,55 @@
+CREATE TABLE customers (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+    email TEXT NOT NULL UNIQUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE recipients (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+    email TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT uq_recipients_id_customer UNIQUE (id, customer_id)
+);
+
+CREATE TABLE transfers (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    customer_id UUID NOT NULL REFERENCES customers(id),
+    recipient_id UUID NOT NULL,
+    amount NUMERIC(12, 2) NOT NULL CHECK (amount BETWEEN 10.00 AND 1000.00),
+    fee NUMERIC(12, 2) NOT NULL CHECK (
+        fee = GREATEST(2.00, round(amount * 0.03, 2))
+    ),
+    total NUMERIC(12, 2) NOT NULL CHECK (total = amount + fee),
+    status TEXT NOT NULL DEFAULT 'PENDING'
+        CHECK (status IN ('PENDING', 'PAID', 'FAILED', 'CANCELLED')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT fk_transfers_recipient_customer
+        FOREIGN KEY (recipient_id, customer_id)
+        REFERENCES recipients(id, customer_id)
+);
+
+INSERT INTO customers (id, name, email) VALUES
+    ('10000000-0000-4000-8000-000000000001', 'Tariro Moyo', 'tariro@example.test'),
+    ('10000000-0000-4000-8000-000000000002', 'Tendai Ndlovu', 'tendai@example.test'),
+    ('10000000-0000-4000-8000-000000000003', 'Kuda Dube', 'kuda@example.test');
+
+INSERT INTO recipients (id, customer_id, name, email) VALUES
+    ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'Rudo Moyo', 'rudo@example.test'),
+    ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', 'Tapiwa Moyo', 'tapiwa@example.test'),
+    ('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000002', 'Nyasha Ndlovu', 'nyasha@example.test'),
+    ('20000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000002', 'Farai Ndlovu', 'farai@example.test');
+
+INSERT INTO transfers (id, customer_id, recipient_id, amount, fee, total, status, created_at) VALUES
+    ('30000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 50.00, 2.00, 52.00, 'PENDING', now() - interval '2 hours'),
+    ('30000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002', 100.00, 3.00, 103.00, 'PAID', now() - interval '3 days'),
+    ('30000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 66.67, 2.00, 68.67, 'FAILED', now() - interval '10 days'),
+    ('30000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000003', 1000.00, 30.00, 1030.00, 'PAID', now() - interval '2 days'),
+    ('30000000-0000-4000-8000-000000000005', '10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000004', 10.00, 2.00, 12.00, 'PENDING', now() - interval '3 hours'),
+    ('30000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000003', 250.00, 7.50, 257.50, 'CANCELLED', now() - interval '1 day'),
+    ('30000000-0000-4000-8000-000000000007', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002', 200.00, 6.00, 206.00, 'PENDING', now() - interval '20 minutes'),
+    ('30000000-0000-4000-8000-000000000008', '10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000004', 75.00, 2.25, 77.25, 'FAILED', now() - interval '15 days'),
+    ('30000000-0000-4000-8000-000000000009', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 120.00, 3.60, 123.60, 'PAID', now() - interval '1 month'),
+    ('30000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000003', 80.00, 2.40, 82.40, 'PENDING', now() - interval '5 minutes');
