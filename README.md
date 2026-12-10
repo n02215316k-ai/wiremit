@@ -19,7 +19,7 @@ sandbox dashboard.
 | 4. Run anywhere | Dockerfile, local PostgreSQL/API Compose stack, environment example, and GitHub Actions checks |
 | 5. Presentation | Copy/paste startup, API demo, cancellation, and SQL commands below |
 
-I focused on backend correctness and a clear transfer experience: fees and
+I focused on DevOps and backend correctness and a clear transfer experience: fees and
 totals are visible before submission, amounts are validated, and the sample
 dashboard supports transfer tracking. The interface uses familiar Segoe UI
 system typography and Wiremit's green accent without relying on remote font
